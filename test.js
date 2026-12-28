@@ -38,10 +38,16 @@ test('Unicode normalization using String#normalize()', t => {
   t.is(sro2syllabics(leaf), 'ᓃᐱᐩ')
 })
 
-// TODO: test as if String.prototype.normalize() does not exist.
-// NB: this is difficult, as cree-sro-syllabics decides which NFC to use
-// AT IMPORT TIME. So you can't just delete String#normalize() in one test
-// without it trying to use String#normalize() anyway.
+test('decomposed accents without String#normalize()', t => {
+  const source = require('fs').readFileSync(require.resolve('./cree-sro-syllabics'), 'utf8')
+  const context = { module: {} }
+  require('vm').runInNewContext('String.prototype.normalize = undefined;\n' + source, context)
+  const convert = context.module.exports.sro2syllabics
+
+  for (const word of ['nîpiy', 'nehiýaw', 'NEHIÝAW', 'nehińaw', 'NEHIŃAW']) {
+    t.is(convert(word.normalize('NFD')), sro2syllabics(word))
+  }
+})
 
 /* Tests word matching (only match words; do not match English words). */
 test(convertSemiRoundTrip, 'obviously english text', 'obviously english text')
@@ -166,6 +172,16 @@ test('ý in Woods Cree', t => {
 
   t.is(sro2syllabics(composed, { dialect: 'th' }), "ᓀᐦᐃᖬᐤ")
   t.is(sro2syllabics(decomposed, { dialect: 'th' }), "ᓀᐦᐃᖬᐤ")
+})
+
+test('ý across a hyphen follows the selected dialect', t => {
+  for (const dialect of ['y', 'n', 'th']) {
+    t.is(sro2syllabics('nehiý-aw', { dialect }), sro2syllabics('nehiýaw', { dialect }))
+  }
+})
+
+test('ýwi in Swampy Cree is transcribed like nwi', t => {
+  t.is(sro2syllabics('ýwi', { dialect: 'n' }), sro2syllabics('nwi'))
 })
 
 test('ń', t => {

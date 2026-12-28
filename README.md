@@ -107,7 +107,7 @@ CreeSROSyllabics.sro2syllabics("nehiýaw", { dialect: "th" })
 Swampy Cree:
 
 ```javascript
-CreeSROSyllabics.sro2syllabics("nehiýaw", { dialect: "y" })
+CreeSROSyllabics.sro2syllabics("nehiýaw", { dialect: "n" })
 // returns "ᓀᐦᐃᓇᐤ"
 ```
 
